@@ -115,7 +115,7 @@ fi
 # --- k9s ---
 if needs_install k9s "$K9S_VERSION" "k9s version --short 2>/dev/null | grep Version | awk '{print \$2}'"; then
   log_step "k9s ${K9S_VERSION}..."
-  curl -fsSL "https://github.com/derailed/k9s/releases/download/${K9S_VERSION}/k9s_Linux_${ARCH}.tar.gz" | sudo tar xz -C /usr/local/bin k9s
+  curl -fsSL "https://github.com/derailed/k9s/releases/download/v${K9S_VERSION#v}/k9s_Linux_${ARCH}.tar.gz" | sudo tar xz -C /usr/local/bin k9s
   sudo chmod +x /usr/local/bin/k9s
   log_ok "k9s $(k9s version --short 2>/dev/null | grep Version | awk '{print $2}') installed"
 else
@@ -177,7 +177,7 @@ fi
 CNPG_ARCH="$([ "$ARCH" = "amd64" ] && echo "x86_64" || echo "$ARCH")"
 if needs_install kubectl-cnpg "$CNPG_VERSION" "kubectl-cnpg version --client 2>/dev/null | head -1"; then
   log_step "kubectl-cnpg ${CNPG_VERSION}..."
-  curl -fsSL "https://github.com/cloudnative-pg/cloudnative-pg/releases/download/${CNPG_VERSION}/kubectl-cnpg_${CNPG_VERSION#v}_linux_${CNPG_ARCH}.tar.gz" \
+  curl -fsSL "https://github.com/cloudnative-pg/cloudnative-pg/releases/download/v${CNPG_VERSION#v}/kubectl-cnpg_${CNPG_VERSION#v}_linux_${CNPG_ARCH}.tar.gz" \
     | sudo tar xz -C /usr/local/bin kubectl-cnpg
   sudo chmod +x /usr/local/bin/kubectl-cnpg
   log_ok "kubectl-cnpg ${CNPG_VERSION} installed"
