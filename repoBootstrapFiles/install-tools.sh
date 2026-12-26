@@ -217,6 +217,13 @@ KUBEVIRT_PLUGIN_SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/kubevirt.yaml
 ln -sf "$KUBEVIRT_PLUGIN_SRC" "$K9S_PLUGINS_DIR/kubevirt.yaml"
 log_ok "k9s plugin: kubevirt (symlinked from .devcontainer)"
 
+# Secret-copy plugin for k9s: Shift-C in the secrets view copies one decoded key
+# to the clipboard via OSC 52. The plugin calls the k9s-secret-copy helper.
+REPO_BOOTSTRAP_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+sudo ln -sf "$REPO_BOOTSTRAP_DIR/k9s-secret-copy.sh" /usr/local/bin/k9s-secret-copy
+ln -sf "$REPO_BOOTSTRAP_DIR/secret-copy.yaml" "$K9S_PLUGINS_DIR/secret-copy.yaml"
+log_ok "k9s plugin: secret-copy (symlinked from repoBootstrapFiles)"
+
 # --- Shell completions (bash + zsh) ---
 echo ""
 log_step "Generating shell completions..."

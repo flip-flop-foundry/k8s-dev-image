@@ -60,6 +60,7 @@ Multi-arch (`linux/amd64`, `linux/arm64`).
 | --- | --- |
 | `yq` (mikefarah) | YAML/JSON query & transform |
 | `jq` | JSON query & transform |
+| `fzf` | Fuzzy finder (used by the k9s `secret-copy` plugin) |
 | `envsubst` | Template variable substitution |
 | `git`, `curl`, `rsync`, `unzip`, `gnupg` | Standard build & transfer tools |
 | `dnsutils`, `iputils-ping`, `htop` | Diagnostics |
@@ -77,6 +78,7 @@ Preinstalled under `~/.config/k9s/plugins/`:
 - `liveMigration`
 - `cnpg`
 - `kubevirt`
+- `secret-copy` — in the secrets view, `Shift-C` lists the Secret's keys and copies the chosen decoded value to your clipboard. It uses an OSC 52 escape sequence, so it works inside devcontainers (the VS Code terminal forwards it to your local clipboard) and over SSH in OSC 52 capable terminals. Under tmux, enable `set -g allow-passthrough on`.
 
 ### Shell setup
 

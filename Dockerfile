@@ -11,6 +11,7 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         gettext-base \
         rsync \
         jq \
+        fzf \
         curl \
         git \
         bash-completion \
