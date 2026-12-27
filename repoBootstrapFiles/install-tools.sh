@@ -59,6 +59,7 @@ echo "   cmctl        ${CMCTL_VERSION}"
 echo "   virtctl      ${VIRTCTL_VERSION}"
 echo "   copilot-cli  ${COPILOT_CLI_VERSION}"
 echo "   kubectl-cnpg ${CNPG_VERSION}"
+echo "   fzf          ${FZF_VERSION}"
 echo "   helm-diff    (helm plugin)"
 echo ""
 
@@ -185,6 +186,19 @@ else
   log_skip "kubectl-cnpg ${CNPG_VERSION} already installed"
 fi
 
+# --- fzf ---
+# Installed from GitHub rather than apt: Ubuntu's 0.44 lacks `fzf --bash/--zsh`,
+# and the base image's dpkg excludes drop its /usr/share/doc key-binding scripts.
+if needs_install fzf "$FZF_VERSION" "fzf --version"; then
+  log_step "fzf v${FZF_VERSION}..."
+  curl -fsSL "https://github.com/junegunn/fzf/releases/download/v${FZF_VERSION#v}/fzf-${FZF_VERSION#v}-linux_${ARCH}.tar.gz" \
+    | sudo tar xz -C /usr/local/bin fzf
+  sudo chmod +x /usr/local/bin/fzf
+  log_ok "fzf $(fzf --version) installed"
+else
+  log_skip "fzf ${FZF_VERSION} already installed"
+fi
+
 # --- helm-diff (helm plugin) ---
 if ! helm plugin list 2>/dev/null | grep -q '^diff'; then
   log_step "helm-diff..."
@@ -267,6 +281,29 @@ if copilot completion bash > /dev/null 2>&1; then
   log_compl "copilot"
 fi
 
+kubectl-cnpg completion bash | sudo tee /usr/local/share/bash-completion/completions/kubectl-cnpg > /dev/null
+kubectl-cnpg completion zsh  | sudo tee /usr/local/share/zsh/site-functions/_kubectl-cnpg > /dev/null
+# `kubectl cnpg <TAB>` is completed by kubectl itself, which delegates to a
+# kubectl_complete-<plugin> executable on PATH.
+sudo tee /usr/local/bin/kubectl_complete-cnpg > /dev/null <<'EOF'
+#!/usr/bin/env sh
+exec kubectl-cnpg __complete "$@"
+EOF
+sudo chmod +x /usr/local/bin/kubectl_complete-cnpg
+log_compl "kubectl-cnpg (also via kubectl cnpg)"
+
+# Bash completion for the k/t aliases (zsh completes aliases natively).
+# bash-completion lazy-loads completions/<command>, so these load on first TAB.
+for alias_pair in k:kubectl t:talosctl; do
+  alias_name="${alias_pair%%:*}"
+  alias_cmd="${alias_pair#*:}"
+  sudo tee "/usr/local/share/bash-completion/completions/${alias_name}" > /dev/null <<EOF
+source /usr/local/share/bash-completion/completions/${alias_cmd}
+complete -o default -F __start_${alias_cmd} ${alias_name}
+EOF
+done
+echo "   📝 alias completions: k, t (bash)"
+
 echo ""
 log_step "Configuring shell aliases..."
 
@@ -285,6 +322,12 @@ ensure_alias_line "$HOME/.zshrc" "alias k='kubectl'"
 ensure_alias_line "$HOME/.zshrc" "alias t='talosctl'"
 
 log_ok "aliases configured: k -> kubectl, t -> talosctl"
+
+# fzf: Ctrl-R fuzzy history, Ctrl-T file picker, Alt-C cd, **<TAB> fuzzy completion
+# shellcheck disable=SC2016 # written to the rc files unexpanded on purpose
+ensure_alias_line "$HOME/.bashrc" 'eval "$(fzf --bash)"'
+ensure_alias_line "$HOME/.zshrc" 'source <(fzf --zsh)'
+log_ok "fzf key bindings + fuzzy completion enabled"
 
 
 

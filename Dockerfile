@@ -4,6 +4,10 @@ FROM mcr.microsoft.com/devcontainers/base:ubuntu-24.04
 # Kubevirt VNC
 EXPOSE 5900/tcp
 
+# Default editor for git, kubectl edit, crontab, etc.
+ENV EDITOR=nano \
+    VISUAL=nano
+
 # Core packages: envsubst (gettext-base), rsync, jq, curl, git, bash-completion
 # Also include docker-cli (docker-outside-of-docker from devcontainer.json)
 RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
@@ -11,10 +15,11 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         gettext-base \
         rsync \
         jq \
-        fzf \
         curl \
         git \
         bash-completion \
+        nano \
+        shellcheck \
         dnsutils \
         iputils-ping \
         htop \
@@ -23,7 +28,8 @@ RUN apt-get update && export DEBIAN_FRONTEND=noninteractive \
         unzip \
         python3 \
         python3-pip \
-        docker.io 
+        docker.io \
+    && update-alternatives --set editor /bin/nano
 
 RUN curl -fsSL https://deb.nodesource.com/setup_22.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \

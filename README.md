@@ -60,8 +60,10 @@ Multi-arch (`linux/amd64`, `linux/arm64`).
 | --- | --- |
 | `yq` (mikefarah) | YAML/JSON query & transform |
 | `jq` | JSON query & transform |
-| `fzf` | Fuzzy finder (used by the k9s `secret-copy` plugin) |
+| `fzf` | Fuzzy finder (shell key bindings, used by the k9s `secret-copy` plugin) |
 | `envsubst` | Template variable substitution |
+| `shellcheck` | Shell script linter |
+| `nano` | Default editor (`EDITOR`/`VISUAL`, used by git, `kubectl edit`, …) |
 | `git`, `curl`, `rsync`, `unzip`, `gnupg` | Standard build & transfer tools |
 | `dnsutils`, `iputils-ping`, `htop` | Diagnostics |
 | `python3` + `pip` | Scripting / tool support |
@@ -82,8 +84,10 @@ Preinstalled under `~/.config/k9s/plugins/`:
 
 ### Shell setup
 
-- Bash & Zsh completions generated for all major CLIs
-- Aliases: `k` → `kubectl`, `t` → `talosctl`
+- Bash & Zsh completions generated for all major CLIs, including live cluster lookups (e.g. `kubectl get pods -n <TAB>` lists namespaces)
+- `kubectl cnpg <TAB>` completes via the `kubectl_complete-cnpg` helper
+- Aliases: `k` → `kubectl`, `t` → `talosctl` (with tab completion in bash and zsh)
+- fzf shell integration: `Ctrl-R` fuzzy history, `Ctrl-T` file picker, `Alt-C` fuzzy `cd`, `**<TAB>` fuzzy path completion
 - Homebrew and `~/.bun/bin` on `PATH` (visible to the VS Code Server extension host)
 
 
